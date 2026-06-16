@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>矿震数据分析平台</title>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: "Source Han Sans CN", "Source Han Sans", "Microsoft YaHei", sans-serif;
+  background: #071A40;
+  overflow: hidden;
+  width: 1920px;
+  height: 1080px;
+}
+.app {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #071A40;
+}
+
+/* ============ TOP BAR ============ */
+.top-bar {
+  position: absolute;
+  left: 0; top: 0;
+  width: 1920px; height: 46px;
+  background: linear-gradient(180deg, #1855A8 0%, #0E3775 22%, #0A285A 39%, #0A2554 50%, #0A285A 61%, #0E3875 77%, #1854A8 100%);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+}
+.top-bar .logo-area {
+  position: absolute;
+  left: 20px; top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.top-bar .logo-area .diamond {
+  width: 22px; height: 22px;
+  background: linear-gradient(135deg, #55DDFC 0%, #237FFF 100%);
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+.top-bar .platform-title {
+  font-size: 24px;
+  font-weight: bold;
+  background: linear-gradient(180deg, #FFFFFF 17%, #76B6F6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 2px;
+}
+.top-bar .mine-label {
+  position: absolute;
+  left: 247px; top: 11px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #CCE5FF;
+}
+.top-bar .tabs {
+  position: absolute;
+  left: 323px; top: 0;
+  display: flex;
+  height: 46px;
+}
+.top-bar .tab {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #CCE5FF;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.2s;
+}
+.top-bar .tab:hover { background: rgba(22, 105, 220, 0.15); }
+.top-bar .tab.active {
+  background: linear-gradient(180deg, #1669DC 0%, rgba(22, 105, 220, 0.3) 100%);
+  font-weight: bold;
+  overflow: hidden;
+}
+.top-bar .tab.active::before {
+  content: '';
+  position: absolute;
+  left: 4px; top: -14px;
+  width: 88px; height: 23px;
+  background: #8BCBFF;
+  filter: blur(20px);
+  border-radius: 50%;
+}
+.top-bar .tab.active::after {
+  content: '';
+  position: absolute;
+  left: 4px; bottom: -12px;
+  width: 88px; height: 23px;
+  background: #8BCBFF;
+  filter: blur(20px);
+  border-radius: 50%;
+}
+.top-bar .tab span { position: relative; z-index: 1; }
+.top-bar .right-tools {
+  position: absolute;
+  right: 20px; top: 0;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.top-bar .right-tools .tool-btn {
+  width: 20px; height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.7;
+}
+.top-bar .right-tools .tool-btn:hover { opacity: 1; }
+.top-bar .tool-sep {
+  width: 20px; height: 1px;
+  border-top: 1px solid rgba(204,229,255,0.3);
+  margin: 0 4px;
+}
+.top-bar .return-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  color: #6EA5DC;
+  cursor: pointer;
+  text-decoration: underline;
+  letter-spacing: -1px;
+}
+.top-bar .return-btn svg { width: 14px; height: 14px; }
+
+/* ============ LEFT PANEL ============ */
+.left-panel {
+  position: absolute;
+  left: 0; top: 46px;
+  width: 290px; height: 1034px;
+  z-index: 50;
+}
+.left-sidebar-strip {
+  position: absolute;
+  left: 0; top: 0;
+  width: 40px; height: 1034px;
+  background: transparent;
+}
+.left-sidebar-strip .sidebar-icon {
+  position: absolute;
+  left: 0; top: 0;
+  width: 40px; height: 1034px;
+}
+.left-main {
+  position: absolute;
+  left: 40px; top: 0;
+  width: 250px; height: 1034px;
+  background: #092357;
+  border-right: 1px solid #203D77;
+}
+.left-main .section-header {
+  position: absolute;
+  left: 10px; top: 41px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 230px;
+}
+.left-main .section-title {
+  font-size: 12px;
+  font-weight: 400;
+  color: #6EA5DC;
+}
+.left-main .collapse-btn {
+  font-size: 12px;
+  color: #6EA5DC;
+  cursor: pointer;
+}
+/* Dropdowns row */
+.left-main .dropdowns-row {
+  position: absolute;
+  left: 10px; top: 68px;
+  display: flex;
+  gap: 6px;
+}
+.dropdown-select {
+  height: 26px;
+  background: #102F6D;
+  border: 1px solid #237FFF;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  font-size: 12px;
+  color: #CCE5FF;
+  cursor: pointer;
+}
+.dropdown-select.w112 { width: 112px; }
+.dropdown-select.w230 { width: 230px; }
+.dropdown-select .arrow {
+  width: 0; height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid #6EA5DC;
+}
+.dropdown-select.gray-border { border-color: rgba(0,0,0,0); }
+.dropdown-select .placeholder { color: #6EA5DC; font-size: 12px; }
+
+/* Event count */
+.left-main .event-count {
+  position: absolute;
+  left: 10px; top: 132px;
+  font-size: 12px;
+  color: #6EA5DC;
+}
+/* Filter toggles */
+.left-main .filter-row {
+  position: absolute;
+  left: 10px; top: 155px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 180px;
+}
+.filter-radio {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  border: 2px solid #6EA5DC;
+  display: inline-block;
+  position: relative;
+}
+.filter-radio.active { border-color: #237FFF; }
+.filter-radio.active::after {
+  content: '';
+  position: absolute;
+  left: 2px; top: 2px;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: #237FFF;
+}
+.filter-label {
+  font-size: 12px;
+  color: #6EA5DC;
+}
+.filter-sort-icon {
+  width: 12px; height: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.filter-sort-icon svg { width: 10px; height: 10px; fill: #6EA5DC; }
+
+/* Event list */
+.event-list {
+  position: absolute;
+  left: 0; top: 182px;
+  width: 240px;
+  height: 696px;
+  overflow-y: auto;
+}
+.event-list::-webkit-scrollbar { width: 3px; }
+.event-list::-webkit-scrollbar-track { background: #092357; }
+.event-list::-webkit-scrollbar-thumb { background: #203D77; border-radius: 2px; }
+.event-item {
+  width: 240px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  padding: 12px 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+  position: relative;
+}
+.event-item:hover { background: rgba(32, 61, 119, 0.4); }
+.event-item .energy-icon {
+  width: 34px; height: 34px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #FFFFFF;
+  text-align: center;
+  line-height: 14px;
+  flex-shrink: 0;
+}
+.event-item .event-info {
+  margin-left: 12px;
+  flex: 1;
+  min-width: 0;
+}
+.event-item .event-date {
+  font-size: 12px;
+  color: #6EA5DC;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.event-item .event-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.event-item .event-location {
+  font-size: 12px;
+  color: #4D7399;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.event-item .event-location svg { width: 12px; height: 15px; fill: #4D7399; }
+.event-item .event-type {
+  font-size: 12px;
+  color: #4D7399;
+}
+.event-item .event-arrow {
+  width: 11px; height: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.event-item .event-arrow svg { width: 8px; height: 8px; fill: #4D7399; }
+
+/* Divider line */
+.left-main .divider {
+  position: absolute;
+  left: 0; top: 182px;
+  width: 250px;
+  border-top: 1px solid #203D77;
+}
+
+/* ============ SPLINE AREA ============ */
+.spline-area {
+  position: absolute;
+  left: 290px; top: 80px;
+  width: 1630px; height: 976px;
+  background: #071A40;
+  overflow: hidden;
+  z-index: 1;
+}
+.spline-area iframe, .spline-area spline-viewer, .spline-area canvas {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+.spline-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #071A40;
+  color: #6EA5DC;
+  font-size: 14px;
+  z-index: 2;
+}
+.spline-loading-spinner {
+  width: 36px; height: 36px;
+  border: 3px solid #203D77;
+  border-top-color: #237FFF;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============ LEFT EDITOR PANEL ============ */
+.editor-panel {
+  position: absolute;
+  left: 310px; top: 100px;
+  width: 240px;
+  z-index: 60;
+}
+.editor-panel .panel-bg {
+  position: absolute;
+  left: 0; top: 0;
+  width: 240px; height: 571px;
+  background: #092357;
+  border-radius: 4px;
+  border: 1px solid #203D77;
+}
+.editor-panel .btn-row {
+  position: absolute;
+  left: 10px; top: 10px;
+  display: flex;
+  gap: 8px;
+}
+.editor-btn {
+  height: 32px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.editor-btn.primary {
+  background: linear-gradient(180deg, #1669DC 0%, rgba(22, 105, 220, 0.3) 100%);
+  color: #CCE5FF;
+  border: none;
+}
+.editor-btn.secondary {
+  background: #092357;
+  color: #6EA5DC;
+  border: 1px solid #203D77;
+}
+.editor-panel .section-label {
+  position: absolute;
+  left: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #CCE5FF;
+  height: 24px;
+  display: flex;
+  align-items: center;
+}
+.editor-panel .label-scene { top: 62px; }
+.editor-panel .label-object { top: 198px; }
+.editor-panel .label-search { top: 232px; }
+.editor-panel .label-display { top: 300px; }
+
+.editor-panel .scene-tab-row {
+  position: absolute;
+  left: 10px; top: 96px;
+  display: flex;
+  gap: 0;
+}
+.scene-tab {
+  height: 24px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: #6EA5DC;
+  background: #071A40;
+  cursor: pointer;
+}
+.scene-tab:first-child { border-radius: 4px 0 0 4px; }
+.scene-tab:last-child { border-radius: 0 4px 4px 0; }
+.scene-tab.active {
+  background: linear-gradient(180deg, #1669DC 0%, rgba(22, 105, 220, 0.3) 100%);
+  color: #CCE5FF;
+}
+
+.editor-panel .scene-item {
+  position: absolute;
+  left: 10px;
+  height: 24px;
+  width: 220px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #6EA5DC;
+  padding: 0 8px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+.editor-panel .scene-item:hover { background: rgba(32, 61, 119, 0.3); }
+.editor-panel .scene-item.s1 { top: 130px; }
+.editor-panel .scene-item.s2 { top: 154px; }
+.editor-panel .add-scene-btn {
+  position: absolute;
+  left: 70px; top: 188px;
+  width: 100px; height: 24px;
+  background: #071A40;
+  border: 1px solid #203D77;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #6EA5DC;
+  cursor: pointer;
+}
+.editor-panel .filter-tabs {
+  position: absolute;
+  left: 10px; top: 266px;
+  display: flex;
+  gap: 0;
+  width: 220px;
+}
+.editor-panel .filter-tab {
+  height: 24px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: #6EA5DC;
+  background: #071A40;
+  cursor: pointer;
+  flex: 1;
+  justify-content: center;
+}
+.editor-panel .filter-tab:first-child { border-radius: 4px 0 0 4px; }
+.editor-panel .filter-tab:last-child { border-radius: 0 4px 4px 0; }
+.editor-panel .filter-tab.active {
+  background: linear-gradient(180deg, #1669DC 0%, rgba(22, 105, 220, 0.3) 100%);
+  color: #CCE5FF;
+}
+.editor-panel .search-bar {
+  position: absolute;
+  left: 10px; top: 232px;
+  width: 220px; height: 24px;
+  background: #071A40;
+  border: 1px solid #203D77;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  font-size: 12px;
+  color: #4D7399;
+}
+/* Object tree items */
+.editor-panel .tree-list {
+  position: absolute;
+  left: 0; top: 334px;
+  width: 220px;
+}
+.tree-item {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  font-size: 12px;
+  color: #6EA5DC;
+  cursor: pointer;
+}
+.tree-item:hover { background: rgba(32, 61, 119, 0.2); }
+.tree-item .tree-icon { width: 10px; height: 10px; flex-shrink: 0; }
+.tree-item .tree-arrow { width: 10px; height: 10px; flex-shrink: 0; }
+
+/* ============ STATION LEGEND PANEL ============ */
+.legend-panel {
+  position: absolute;
+  left: 310px; top: 692px;
+  width: 244px; height: 308px;
+  z-index: 60;
+  display: flex;
+}
+.legend-panel .legend-left {
+  width: 70px; height: 308px;
+  background: #092357;
+  border-radius: 4px 0 0 4px;
+  position: relative;
+  padding: 8px;
+}
+.legend-panel .legend-right {
+  width: 127px; height: 308px;
+  background: #092357;
+  border-radius: 0 4px 4px 0;
+  position: relative;
+  padding: 8px;
+}
+.legend-section-title {
+  font-size: 12px;
+  color: #CCE5FF;
+  font-weight: 500;
+  text-align: center;
+  margin-bottom: 6px;
+  padding-top: 24px;
+}
+.legend-section-title:first-child { padding-top: 0; }
+.legend-energy-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0;
+  font-size: 12px;
+  color: #6EA5DC;
+}
+.legend-energy-item .circle {
+  border-radius: 50%;
+  background: #FFFFFF;
+  flex-shrink: 0;
+}
+.legend-time-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0;
+  font-size: 12px;
+  color: #6EA5DC;
+}
+.legend-time-item .dot {
+  width: 14px; height: 14px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.legend-divider {
+  border-top: 1px solid #203D77;
+  margin: 6px 0;
+}
+.legend-flash-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.legend-flash-label { font-size: 12px; color: #CCE5FF; }
+.toggle-switch {
+  width: 20px; height: 12px;
+  background: #0BBC72;
+  border-radius: 100px;
+  position: relative;
+  cursor: pointer;
+}
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  right: 0; top: 1px;
+  width: 10px; height: 10px;
+  background: #FFFFFF;
+  border-radius: 50%;
+}
+.legend-station-icon {
+  width: 24px; height: 24px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+  position: relative;
+}
+.legend-station-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 2px 0;
+}
+.legend-station-label {
+  font-size: 12px;
+  color: #6EA5DC;
+  line-height: 24px;
+}
+.legend-status-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0;
+}
+.legend-status-item .sq {
+  width: 14px; height: 14px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.legend-status-item span {
+  font-size: 12px;
+  color: #6EA5DC;
+}
+
+/* ============ RIGHT PANEL ============ */
+.right-panel {
+  position: absolute;
+  left: 1660px; top: 142px;
+  width: 240px; height: 676px;
+  background: #092357;
+  border-radius: 4px;
+  border: 1px solid #203D77;
+  z-index: 60;
+  overflow: hidden;
+}
+.right-panel .section-head {
+  position: absolute;
+  left: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #CCE5FF;
+  height: 24px;
+  display: flex;
+  align-items: center;
+}
+.right-panel .head-bg { top: 10px; }
+.right-panel .head-env { top: 122px; }
+.right-panel .head-viewport { top: 234px; }
+.right-panel .head-roam { top: 376px; }
+
+/* Mode toggle */
+.mode-toggle {
+  position: absolute;
+  left: 1660px; top: 100px;
+  width: 168px; height: 32px;
+  display: flex;
+  z-index: 70;
+}
+.mode-toggle .mode-btn {
+  width: 84px; height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.mode-toggle .mode-btn.active {
+  background: linear-gradient(180deg, #1669DC 0%, rgba(22, 105, 220, 0.3) 100%);
+  border-radius: 4px 0 0 4px;
+  color: #CCE5FF;
+}
+.mode-toggle .mode-btn.inactive {
+  background: #092357;
+  border-radius: 0 4px 4px 0;
+  color: #6EA5DC;
+}
+.mode-icon {
+  width: 16px; height: 16px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Right panel tabs */
+.rp-tabs {
+  display: flex;
+  height: 24px;
+}
+.rp-tab {
+  flex: 1;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #6EA5DC;
+  background: #071A40;
+  cursor: pointer;
+}
+.rp-tab:first-child { border-radius: 4px 0 0 4px; }
+.rp-tab:last-child { border-radius: 0 4px 4px 0; }
+.rp-tab.active {
+  background: linear-gradient(180deg, #1669DC 0%, rgba(22, 105, 220, 0.3) 100%);
+  color: #CCE5FF;
+}
+.rp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  padding: 0 10px;
+  font-size: 12px;
+  color: #6EA5DC;
+}
+.rp-color-box {
+  width: 16px; height: 16px;
+  border-radius: 2px;
+  border: 1px solid #203D77;
+}
+.rp-add-btn {
+  position: absolute;
+  left: 60px;
+  width: 100px; height: 24px;
+  background: #071A40;
+  border: 1px solid #203D77;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #6EA5DC;
+  cursor: pointer;
+}
+.rp-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  height: 24px;
+  font-size: 12px;
+  color: #6EA5DC;
+}
+.rp-slider-track {
+  flex: 1;
+  height: 4px;
+  background: #203D77;
+  border-radius: 2px;
+  position: relative;
+}
+.rp-slider-fill {
+  position: absolute;
+  left: 0; top: 0;
+  height: 100%;
+  background: #237FFF;
+  border-radius: 2px;
+}
+.rp-slider-thumb {
+  position: absolute;
+  top: -4px;
+  width: 12px; height: 12px;
+  background: #FFFFFF;
+  border-radius: 50%;
+  border: 2px solid #237FFF;
+}
+.rp-viewport-item {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  font-size: 12px;
+  color: #6EA5DC;
+  cursor: pointer;
+}
+.rp-viewport-item:hover { background: rgba(32, 61, 119, 0.3); }
+.rp-path-list {
+  position: absolute;
+  left: 6px; top: 488px;
+  width: 220px;
+}
+.rp-path-item {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  font-size: 12px;
+  color: #6EA5DC;
+  cursor: pointer;
+  border-radius: 2px;
+}
+.rp-path-item:hover { background: rgba(32, 61, 119, 0.2); }
+
+/* ============ TOOLBAR ============ */
+.toolbar {
+  position: absolute;
+  left: 1015px; top: 100px;
+  height: 32px;
+  display: flex;
+  z-index: 70;
+}
+.toolbar .tb-btn {
+  width: 36px; height: 32px;
+  background: #092357;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 1px solid #203D77;
+  margin-left: -1px;
+}
+.toolbar .tb-btn:first-child {
+  background: linear-gradient(180deg, #1669DC 0%, rgba(22, 105, 220, 0.3) 100%);
+  border-radius: 4px 0 0 4px;
+  margin-left: 0;
+}
+.toolbar .tb-btn:last-child { border-radius: 0 4px 4px 0; }
+.toolbar .tb-btn svg { width: 16px; height: 16px; fill: #6EA5DC; }
+.toolbar .tb-btn:first-child svg { fill: #CCE5FF; }
+
+/* ============ BOTTOM BAR ============ */
+.bottom-bar {
+  position: absolute;
+  left: 40px; bottom: 0;
+  width: 1880px; height: 101px;
+  z-index: 80;
+}
+.bottom-copyright {
+  position: absolute;
+  right: 10px; top: 0;
+  font-size: 12px;
+  color: #4D7399;
+}
+.bottom-info-strip {
+  position: absolute;
+  left: 250px; top: 27px;
+  width: 1630px; height: 50px;
+  background: #071A40;
+  padding: 8px 20px;
+  font-size: 12px;
+  color: #4D7399;
+  line-height: 17px;
+  overflow: hidden;
+}
+.bottom-status-bar {
+  position: absolute;
+  left: 0; top: 77px;
+  width: 1880px; height: 24px;
+  background: #071A40;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 16px;
+  gap: 14px;
+}
+.bottom-status-bar .status-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #CCE5FF;
+}
+.bottom-status-bar .notification-dot {
+  width: 10px; height: 10px;
+  background: #FF4343;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bottom-status-bar .notification-dot::after {
+  content: '!';
+  color: #FFFFFF;
+  font-size: 7px;
+  font-weight: bold;
+}
+
+/* ============ COMPASS ============ */
+.compass {
+  position: absolute;
+  left: 1085px; top: 934px;
+  width: 39px; height: 66px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.compass .n-label {
+  font-size: 14px;
+  font-weight: bold;
+  color: #CCE5FF;
+}
+.compass .compass-body {
+  width: 30px; height: 30px;
+  border: 2px solid #6EA5DC;
+  border-radius: 50%;
+  margin: 2px 0;
+  position: relative;
+}
+.compass .compass-needle {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: 2px; height: 20px;
+  background: linear-gradient(180deg, #FF4343 50%, #CCE5FF 50%);
+}
+.compass .s-label {
+  font-size: 14px;
+  font-weight: bold;
+  color: #4D7399;
+}
+
+/* Refresh time */
+.refresh-time {
+  position: absolute;
+  left: 50px; top: 56px;
+  font-size: 12px;
+  color: #6EA5DC;
+  z-index: 90;
+}
+.refresh-time .time-val { color: #0BBC72; }
+
+/* Scroll bar indicator */
+.scroll-collapse-btn {
+  position: absolute;
+  left: 279px; top: 527px;
+  width: 22px; height: 40px;
+  background: #092357;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 55;
+}
+.scroll-collapse-btn svg { width: 9px; height: 8px; fill: #6EA5DC; }
+
+/* Fullscreen icon */
+.fullscreen-icon {
+  position: absolute;
+  right: 20px; top: 104px;
+  width: 24px; height: 24px;
+  cursor: pointer;
+  z-index: 90;
+}
+.legend-toggle {
+  position: absolute;
+  right: 53px; top: 109px;
+  width: 16px; height: 14px;
+  cursor: pointer;
+  z-index: 90;
+}
+
+/* Loop play checkbox row */
+.loop-play-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  height: 24px;
+  font-size: 12px;
+  color: #6EA5DC;
+}
+.loop-play-row .checkbox {
+  width: 10px; height: 10px;
+  border: 1px solid #6EA5DC;
+  border-radius: 2px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== TOP BAR ===================== -->
+  <div class="top-bar">
+    <div class="logo-area">
+      <div class="diamond"></div>
+      <span class="platform-title">矿震数据分析平台</span>
+    </div>
+    <span class="mine-label">示范矿</span>
+
+    <div class="tabs">
+      <div class="tab active" style="width:96px;"><span>实时监控</span></div>
+      <div class="tab" style="width:96px;"><span>工作台</span></div>
+      <div class="tab" style="width:110px;"><span>微震分析</span></div>
+      <div class="tab" style="width:110px;"><span>震源可视化</span></div>
+      <div class="tab" style="width:110px;"><span>警示信息</span></div>
+      <div class="tab" style="width:110px;"><span>系统设置</span></div>
+    </div>
+
+    <div class="right-tools">
+      <div class="return-btn">
+        <svg viewBox="0 0 14 14" fill="none"><path d="M11 7H3M3 7l3-3M3 7l3 3" stroke="#6EA5DC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        返回大屏
+      </div>
+      <div class="tool-sep"></div>
+      <!-- Tool icons -->
+      <div class="tool-btn">
+        <svg viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="16" height="16" rx="2" stroke="#CCE5FF" stroke-width="1.5"/><path d="M7 10h6M10 7v6" stroke="#CCE5FF" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="tool-btn">
+        <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="#CCE5FF" stroke-width="1.5"/><path d="M10 6v4l3 2" stroke="#CCE5FF" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="tool-btn">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M4 5h12M4 10h12M4 15h12" stroke="#CCE5FF" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="tool-btn">
+        <svg viewBox="0 0 20 20" fill="none"><path d="M10 3v14M3 10h14" stroke="#CCE5FF" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="10" r="7" stroke="#CCE5FF" stroke-width="1.5"/></svg>
+      </div>
+      <div class="tool-btn">
+        <svg viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" rx="2" stroke="#CCE5FF" stroke-width="1.5"/><path d="M3 8h14" stroke="#CCE5FF" stroke-width="1.5"/></svg>
+      </div>
+      <div class="tool-btn">
+        <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="2" fill="#CCE5FF"/><path d="M10 3v3M10 14v3M3 10h3M14 10h3M5.3 5.3l2.1 2.1M12.6 12.6l2.1 2.1M5.3 14.7l2.1-2.1M12.6 7.4l2.1-2.1" stroke="#CCE5FF" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== REFRESH TIME ===================== -->
+  <div class="refresh-time">
+    刷新时间 <span class="time-val">14:39:28</span> 将在18秒后刷新
+  </div>
+
+  <!-- ===================== LEFT PANEL ===================== -->
+  <div class="left-panel">
+    <!-- Left sidebar icon strip -->
+    <div class="left-sidebar-strip">
+      <svg width="40" height="1034" viewBox="0 0 40 1034">
+        <rect x="10" y="460" width="20" height="20" rx="2" fill="none" stroke="#203D77" stroke-width="1"/>
+        <path d="M16 470l4 4 4-4" stroke="#6EA5DC" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- Left main content -->
+    <div class="left-main">
+      <!-- Section header -->
+      <div class="section-header">
+        <span class="section-title">事件筛选</span>
+        <span class="collapse-btn">收起</span>
+      </div>
+
+      <!-- Dropdowns -->
+      <div class="dropdowns-row">
+        <div class="dropdown-select w112">
+          <span>近半年</span>
+          <span class="arrow"></span>
+        </div>
+        <div class="dropdown-select w112 gray-border">
+          <span class="placeholder">震源类型</span>
+          <span class="arrow"></span>
+        </div>
+      </div>
+
+      <!-- Workface selector -->
+      <div style="position:absolute;left:10px;top:100px;">
+        <div class="dropdown-select w230" style="border-color:transparent;">
+          <span class="placeholder">请选择工作面</span>
+          <span class="arrow"></span>
+        </div>
+      </div>
+
+      <!-- Event count -->
+      <div class="event-count">矿震事件1377个</div>
+
+      <!-- Filter row -->
+      <div class="filter-row">
+        <span class="filter-radio active"></span>
+        <span class="filter-label">发震时刻</span>
+        <span class="filter-sort-icon">
+          <svg viewBox="0 0 10 10"><path d="M2 3l3 4 3-4" fill="#6EA5DC"/></svg>
+        </span>
+        <span style="width:12px;"></span>
+        <span class="filter-radio"></span>
+        <span class="filter-label">能量大小</span>
+        <span class="filter-sort-icon">
+          <svg viewBox="0 0 10 10"><path d="M2 7l3-4 3 4" fill="#6EA5DC"/></svg>
+        </span>
+      </div>
+
+      <!-- Divider -->
+      <div class="divider"></div>
+
+      <!-- Event List -->
+      <div class="event-list">
+        <!-- Event 0 -->
+        <div class="event-item">
+          <div class="energy-icon" style="background:linear-gradient(180deg, rgba(219,32,32,0.2) 0%, #DB2020 97%);">
+            <span>7.00<br>E+2</span>
+          </div>
+          <div class="event-info">
+            <div class="event-date">2024-01-01 00:00:00.000</div>
+            <div class="event-meta">
+              <span class="event-location">
+                <svg viewBox="0 0 12 15"><path d="M6 0C2.7 0 0 2.7 0 6c0 4.5 6 9 6 9s6-4.5 6-9c0-3.3-2.7-6-6-6zm0 8.5c-1.4 0-2.5-1.1-2.5-2.5S4.6 3.5 6 3.5 8.5 4.6 8.5 6 7.4 8.5 6 8.5z" fill="#4D7399"/></svg>
+                5316工作面
+              </span>
+              <span class="event-type">爆破</span>
+            </div>
+          </div>
+          <div class="event-arrow">
+            <svg viewBox="0 0 8 8"><path d="M2 1l4 3-4 3" fill="none" stroke="#4D7399" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <!-- Event 1 -->
+        <div class="event-item">
+          <div class="energy-icon" style="background:linear-gradient(180deg, rgba(219,32,32,0.2) 0%, #DB2020 97%);">
+            <span>7.00<br>E+2</span>
+          </div>
+          <div class="event-info">
+            <div class="event-date">2024-01-01 00:00:00.000</div>
+            <div class="event-meta">
+              <span class="event-location">
+                <svg viewBox="0 0 12 15"><path d="M6 0C2.7 0 0 2.7 0 6c0 4.5 6 9 6 9s6-4.5 6-9c0-3.3-2.7-6-6-6zm0 8.5c-1.4 0-2.5-1.1-2.5-2.5S4.6 3.5 6 3.5 8.5 4.6 8.5 6 7.4 8.5 6 8.5z" fill="#4D7399"/></svg>
+                5316工作面
+              </span>
+            </div>
+          </div>
+          <div class="event-arrow">
+            <svg viewBox="0 0 8 8"><path d="M2 1l4 3-4 3" fill="none" stroke="#4D7399" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <!-- Event 2 -->
+        <div class="event-item">
+          <div class="energy-icon" style="background:linear-gradient(180deg, rgba(240,84,23,0.2) 0%, #F05417 97%);">
+            <span>7.00<br>E+2</span>
+          </div>
+          <div class="event-info">
+            <div class="event-date">2024-01-01 00:00:00.000</div>
+            <div class="event-meta">
+              <span class="event-location">
+                <svg viewBox="0 0 12 15"><path d="M6 0C2.7 0 0 2.7 0 6c0 4.5 6 9 6 9s6-4.5 6-9c0-3.3-2.7-6-6-6zm0 8.5c-1.4 0-2.5-1.1-2.5-2.5S4.6 3.5 6 3.5 8.5 4.6 8.5 6 7.4 8.5 6 8.5z" fill="#4D7399"/></svg>
+                5316工作面
+              </span>
+            </div>
+          </div>
+          <div class="event-arrow">
+            <svg viewBox="0 0 8 8"><path d="M2 1l4 3-4 3" fill="none" stroke="#4D7399" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <!-- Event 3 -->
+        <div class="event-item">
+          <div class="energy-icon" style="background:linear-gradient(180deg, rgba(234,196,44,0.2) 0%, #EAC42C 97%);">
+            <span>7.00<br>E+2</span>
+          </div>
+          <div class="event-info">
+            <div class="event-date">2024-01-01 00:00:00.000</div>
+            <div class="event-meta">
+              <span class="event-location">
+                <svg viewBox="0 0 12 15"><path d="M6 0C2.7 0 0 2.7 0 6c0 4.5 6 9 6 9s6-4.5 6-9c0-3.3-2.7-6-6-6zm0 8.5c-1.4 0-2.5-1.1-2.5-2.5S4.6 3.5 6 3.5 8.5 4.6 8.5 6 7.4 8.5 6 8.5z" fill="#4D7399"/></svg>
+                5316工作面
+              </span>
+            </div>
+          </div>
+          <div class="event-arrow">
+            <svg viewBox="0 0 8 8"><path d="M2 1l4 3-4 3" fill="none" stroke="#4D7399" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <!-- Event 4 -->
+        <div class="event-item">
+          <div class="energy-icon" style="background:linear-gradient(180deg, rgba(31,209,202,0.2) 0%, #15C3BD 100%);">
+            <span>7.00<br>E+2</span>
+          </div>
+          <div class="event-info">
+            <div class="event-date">2024-01-01 00:00:00.000</div>
+            <div class="event-meta">
+              <span class="event-location">
+                <svg viewBox="0 0 12 15"><path d="M6 0C2.7 0 0 2.7 0 6c0 4.5 6 9 6 9s6-4.5 6-9c0-3.3-2.7-6-6-6zm0 8.5c-1.4 0-2.5-1.1-2.5-2.5S4.6 3.5 6 3.5 8.5 4.6 8.5 6 7.4 8.5 6 8.5z" fill="#4D7399"/></svg>
+                5316工作面
+              </span>
+            </div>
+          </div>
+          <div class="event-arrow">
+            <svg viewBox="0 0 8 8"><path d="M2 1l4 3-4 3" fill="none" stroke="#4D7399" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <!-- Event 5 -->
+        <div class="event-item">
+          <div class="energy-icon" style="background:linear-gradient(180deg, rgba(45,91,240,0.2) 0%, #2655ED 100%);">
+            <span>7.00<br>E+2</span>
+          </div>
+          <div class="event-info">
+            <div class="event-date">2024-01-01 00:00:00.000</div>
+            <div class="event-meta">
+              <span class="event-location">
+                <svg viewBox="0 0 12 15"><path d="M6 0C2.7 0 0 2.7 0 6c0 4.5 6 9 6 9s6-4.5 6-9c0-3.3-2.7-6-6-6zm0 8.5c-1.4 0-2.5-1.1-2.5-2.5S4.6 3.5 6 3.5 8.5 4.6 8.5 6 7.4 8.5 6 8.5z" fill="#4D7399"/></svg>
+                5316工作面
+              </span>
+            </div>
+          </div>
+          <div class="event-arrow">
+            <svg viewBox="0 0 8 8"><path d="M2 1l4 3-4 3" fill="none" stroke="#4D7399" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <!-- Event 6 -->
+        <div class="event-item">
+          <div class="energy-icon" style="background:linear-gradient(180deg, rgba(240,45,175,0.2) 0%, #F02DAF 100%);">
+            <span>7.00<br>E+2</span>
+          </div>
+          <div class="event-info">
+            <div class="event-date">2024-01-01 00:00:00.000</div>
+            <div class="event-meta">
+              <span class="event-location">
+                <svg viewBox="0 0 12 15"><path d="M6 0C2.7 0 0 2.7 0 6c0 4.5 6 9 6 9s6-4.5 6-9c0-3.3-2.7-6-6-6zm0 8.5c-1.4 0-2.5-1.1-2.5-2.5S4.6 3.5 6 3.5 8.5 4.6 8.5 6 7.4 8.5 6 8.5z" fill="#4D7399"/></svg>
+                5316工作面
+              </span>
+            </div>
+          </div>
+          <div class="event-arrow">
+            <svg viewBox="0 0 8 8"><path d="M2 1l4 3-4 3" fill="none" stroke="#4D7399" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <!-- Event 7 -->
+        <div class="event-item">
+          <div class="energy-icon" style="background:linear-gradient(180deg, rgba(0,0,0,0.2) 0%, #000000 97%);">
+            <span>7.00<br>E+2</span>
+          </div>
+          <div class="event-info">
+            <div class="event-date">2024-01-01 00:00:00.000</div>
+            <div class="event-meta">
+              <span class="event-location">
+                <svg viewBox="0 0 12 15"><path d="M6 0C2.7 0 0 2.7 0 6c0 4.5 6 9 6 9s6-4.5 6-9c0-3.3-2.7-6-6-6zm0 8.5c-1.4 0-2.5-1.1-2.5-2.5S4.6 3.5 6 3.5 8.5 4.6 8.5 6 7.4 8.5 6 8.5z" fill="#4D7399"/></svg>
+                5316工作面
+              </span>
+            </div>
+          </div>
+          <div class="event-arrow">
+            <svg viewBox="0 0 8 8"><path d="M2 1l4 3-4 3" fill="none" stroke="#4D7399" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <!-- Event 8 -->
+        <div class="event-item">
+          <div class="energy-icon" style="background:linear-gradient(180deg, rgba(39,184,32,0.2) 0%, #38AC32 97%);">
+            <span>7.00<br>E+2</span>
+          </div>
+          <div class="event-info">
+            <div class="event-date">2024-01-01 00:00:00.000</div>
+            <div class="event-meta">
+              <span class="event-location">
+                <svg viewBox="0 0 12 15"><path d="M6 0C2.7 0 0 2.7 0 6c0 4.5 6 9 6 9s6-4.5 6-9c0-3.3-2.7-6-6-6zm0 8.5c-1.4 0-2.5-1.1-2.5-2.5S4.6 3.5 6 3.5 8.5 4.6 8.5 6 7.4 8.5 6 8.5z" fill="#4D7399"/></svg>
+                5316工作面
+              </span>
+            </div>
+          </div>
+          <div class="event-arrow">
+            <svg viewBox="0 0 8 8"><path d="M2 1l4 3-4 3" fill="none" stroke="#4D7399" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <!-- Event 9 -->
+        <div class="event-item">
+          <div class="energy-icon" style="background:linear-gradient(180deg, rgba(39,184,32,0.2) 0%, #38AC32 97%);">
+            <span>7.00<br>E+2</span>
+          </div>
+          <div class="event-info">
+            <div class="event-date">2024-01-01 00:00:00.000</div>
+            <div class="event-meta">
+              <span class="event-location">
+                <svg viewBox="0 0 12 15"><path d="M6 0C2.7 0 0 2.7 0 6c0 4.5 6 9 6 9s6-4.5 6-9c0-3.3-2.7-6-6-6zm0 8.5c-1.4 0-2.5-1.1-2.5-2.5S4.6 3.5 6 3.5 8.5 4.6 8.5 6 7.4 8.5 6 8.5z" fill="#4D7399"/></svg>
+                5316工作面
+              </span>
+            </div>
+          </div>
+          <div class="event-arrow">
+            <svg viewBox="0 0 8 8"><path d="M2 1l4 3-4 3" fill="none" stroke="#4D7399" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <!-- Event 10 -->
+        <div class="event-item">
+          <div class="energy-icon" style="background:linear-gradient(180deg, rgba(39,184,32,0.2) 0%, #38AC32 97%);">
+            <span>7.00<br>E+2</span>
+          </div>
+          <div class="event-info">
+            <div class="event-date">2024-01-01 00:00:00.000</div>
+            <div class="event-meta">
+              <span class="event-location">
+                <svg viewBox="0 0 12 15"><path d="M6 0C2.7 0 0 2.7 0 6c0 4.5 6 9 6 9s6-4.5 6-9c0-3.3-2.7-6-6-6zm0 8.5c-1.4 0-2.5-1.1-2.5-2.5S4.6 3.5 6 3.5 8.5 4.6 8.5 6 7.4 8.5 6 8.5z" fill="#4D7399"/></svg>
+                5316工作面
+              </span>
+            </div>
+          </div>
+          <div class="event-arrow">
+            <svg viewBox="0 0 8 8"><path d="M2 1l4 3-4 3" fill="none" stroke="#4D7399" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+        <!-- Event 11 -->
+        <div class="event-item">
+          <div class="energy-icon" style="background:linear-gradient(180deg, rgba(39,184,32,0.2) 0%, #38AC32 97%);">
+            <span>7.00<br>E+2</span>
+          </div>
+          <div class="event-info">
+            <div class="event-date">2024-01-01 00:00:00.000</div>
+            <div class="event-meta">
+              <span class="event-location">
+                <svg viewBox="0 0 12 15"><path d="M6 0C2.7 0 0 2.7 0 6c0 4.5 6 9 6 9s6-4.5 6-9c0-3.3-2.7-6-6-6zm0 8.5c-1.4 0-2.5-1.1-2.5-2.5S4.6 3.5 6 3.5 8.5 4.6 8.5 6 7.4 8.5 6 8.5z" fill="#4D7399"/></svg>
+                5316工作面
+              </span>
+            </div>
+          </div>
+          <div class="event-arrow">
+            <svg viewBox="0 0 8 8"><path d="M2 1l4 3-4 3" fill="none" stroke="#4D7399" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll collapse button -->
+  <div class="scroll-collapse-btn">
+    <svg viewBox="0 0 9 8"><path d="M1 1l3.5 6L8 1" fill="none" stroke="#6EA5DC" stroke-width="1.5" stroke-linecap="round"/></svg>
+  </div>
+
+  <!-- ===================== SPLINE 3D AREA ===================== -->
+  <div class="spline-area">
+    <div class="spline-loading" id="splineLoading">
+      <div class="spline-loading-spinner"></div>
+      <span>正在加载 Spline 3D 场景...</span>
+    </div>
+    <canvas id="splineCanvas" style="width:100%;height:100%;display:block;"></canvas>
+  </div>
+
+  <!-- ===================== LEFT EDITOR PANEL ===================== -->
+  <div class="editor-panel">
+    <div class="panel-bg"></div>
+
+    <!-- Buttons -->
+    <div class="btn-row">
+      <div class="editor-btn primary">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2h7l3 3v7a1 1 0 01-1 1H2a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="#CCE5FF" stroke-width="1.2"/><path d="M9 2v3h3" stroke="#CCE5FF" stroke-width="1.2"/></svg>
+        矿图导入
+      </div>
+      <div class="editor-btn secondary">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M11 8v3a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1h3" stroke="#6EA5DC" stroke-width="1.2"/><path d="M7 4v7M4 8l3 3 3-3" stroke="#6EA5DC" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        保存
+      </div>
+    </div>
+
+    <!-- Scene label -->
+    <div class="section-label label-scene">场景</div>
+
+    <!-- Scene tabs -->
+    <div class="scene-tab-row">
+      <div class="scene-tab active">默认场景</div>
+      <div class="scene-tab">场景一</div>
+    </div>
+
+    <!-- Add scene button -->
+    <div class="add-scene-btn">+ 添加场景</div>
+
+    <!-- Object label -->
+    <div class="section-label label-object">对象</div>
+
+    <!-- Search bar -->
+    <div class="search-bar">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="margin-right:4px;"><circle cx="5" cy="5" r="3.5" stroke="#4D7399" stroke-width="1.2"/><path d="M8 8l3 3" stroke="#4D7399" stroke-width="1.2" stroke-linecap="round"/></svg>
+      搜索
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="filter-tabs">
+      <div class="filter-tab active">全部</div>
+      <div class="filter-tab">巷道</div>
+      <div class="filter-tab">文字</div>
+      <div class="filter-tab">多边形</div>
+      <div class="filter-tab">模型</div>
+    </div>
+
+    <!-- Display label -->
+    <div class="section-label label-display" style="top:296px;">显示</div>
+
+    <!-- Tree items -->
+    <div class="tree-list" style="top:324px;">
+      <div class="tree-item">
+        <span class="tree-arrow">
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3l3 4 3-4" fill="#6EA5DC"/></svg>
+        </span>
+        <span class="tree-icon">
+          <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="2" width="8" height="6" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1"/><path d="M1 4h8" stroke="#6EA5DC" stroke-width="0.8"/></svg>
+        </span>
+        <span>巷道01</span>
+      </div>
+      <div class="tree-item">
+        <span class="tree-arrow">
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3l3 4 3-4" fill="#6EA5DC"/></svg>
+        </span>
+        <span class="tree-icon">
+          <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="2" width="8" height="6" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1"/></svg>
+        </span>
+        <span>巷道02</span>
+      </div>
+      <div class="tree-item">
+        <span class="tree-arrow">
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3l3 4 3-4" fill="#6EA5DC"/></svg>
+        </span>
+        <span class="tree-icon">
+          <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="2" width="8" height="6" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1"/></svg>
+        </span>
+        <span>巷道03</span>
+      </div>
+      <div class="tree-item">
+        <span class="tree-arrow">
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3l3 4 3-4" fill="#6EA5DC"/></svg>
+        </span>
+        <span class="tree-icon">
+          <svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,1 9,9 1,9" fill="none" stroke="#6EA5DC" stroke-width="1"/></svg>
+        </span>
+        <span>多边形体</span>
+      </div>
+      <div class="tree-item" style="padding-left:28px;">
+        <span class="tree-icon">
+          <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3" fill="none" stroke="#6EA5DC" stroke-width="1"/></svg>
+        </span>
+        <span>01</span>
+      </div>
+      <div class="tree-item">
+        <span class="tree-arrow">
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3l3 4 3-4" fill="#6EA5DC"/></svg>
+        </span>
+        <span class="tree-icon">
+          <svg width="10" height="10" viewBox="0 0 10 10"><text x="1" y="8" font-size="8" fill="#6EA5DC">A</text></svg>
+        </span>
+        <span>文字01</span>
+      </div>
+      <div class="tree-item">
+        <span class="tree-arrow">
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3l3 4 3-4" fill="#6EA5DC"/></svg>
+        </span>
+        <span class="tree-icon">
+          <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" rx="2" fill="none" stroke="#6EA5DC" stroke-width="1"/></svg>
+        </span>
+        <span>静态模型</span>
+      </div>
+      <div class="tree-item" style="padding-left:28px;">
+        <span class="tree-icon">
+          <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3" fill="none" stroke="#6EA5DC" stroke-width="1"/></svg>
+        </span>
+        <span>01</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== STATION LEGEND PANEL ===================== -->
+  <div class="legend-panel">
+    <!-- Left: Energy & Time -->
+    <div class="legend-left">
+      <!-- Flash toggle -->
+      <div class="legend-flash-row">
+        <span class="legend-flash-label">闪烁</span>
+        <div class="toggle-switch"></div>
+      </div>
+
+      <div class="legend-section-title" style="padding-top:0;">--- 能量 ---</div>
+      <div class="legend-energy-item">
+        <span class="circle" style="width:8px;height:8px;"></span>
+        <span>&le;E+2</span>
+      </div>
+      <div class="legend-energy-item">
+        <span class="circle" style="width:10px;height:10px;"></span>
+        <span>&le;E+3</span>
+      </div>
+      <div class="legend-energy-item">
+        <span class="circle" style="width:12px;height:12px;"></span>
+        <span>&le;E+4</span>
+      </div>
+      <div class="legend-energy-item">
+        <span class="circle" style="width:14px;height:14px;"></span>
+        <span>&le;&infin;</span>
+      </div>
+
+      <div class="legend-divider" style="margin-top:16px;"></div>
+      <div class="legend-section-title" style="padding-top:4px;">--- 时间 ---</div>
+
+      <div class="legend-time-item">
+        <span class="dot" style="background:linear-gradient(135deg, #F7C46B, #DC8C00);">
+          <svg width="8" height="6" viewBox="0 0 8 6"><path d="M1 1l3 4 3-4" fill="none" stroke="#FFF" stroke-width="1"/></svg>
+        </span>
+        <span>近24时</span>
+      </div>
+      <div class="legend-time-item">
+        <span class="dot" style="background:linear-gradient(135deg, #EEEB57, #B3B000);">
+          <svg width="8" height="6" viewBox="0 0 8 6"><path d="M1 1l3 4 3-4" fill="none" stroke="#FFF" stroke-width="1"/></svg>
+        </span>
+        <span>近2天</span>
+      </div>
+      <div class="legend-time-item">
+        <span class="dot" style="background:linear-gradient(135deg, #81E5E6, #00B9AD);">
+          <svg width="8" height="6" viewBox="0 0 8 6"><path d="M1 1l3 4 3-4" fill="none" stroke="#FFF" stroke-width="1"/></svg>
+        </span>
+        <span>近一周</span>
+      </div>
+      <div class="legend-time-item">
+        <span class="dot" style="background:linear-gradient(135deg, #8BBAFF, #448FFF);">
+          <svg width="8" height="6" viewBox="0 0 8 6"><path d="M1 1l3 4 3-4" fill="none" stroke="#FFF" stroke-width="1"/></svg>
+        </span>
+        <span>近一月</span>
+      </div>
+      <div class="legend-time-item">
+        <span class="dot" style="background:linear-gradient(135deg, #E7E0D2, #ADB2BB);">
+          <svg width="8" height="6" viewBox="0 0 8 6"><path d="M1 1l3 4 3-4" fill="none" stroke="#FFF" stroke-width="1"/></svg>
+        </span>
+        <span>近半年</span>
+      </div>
+    </div>
+
+    <!-- Right: Station types & status -->
+    <div class="legend-right">
+      <div class="legend-section-title" style="padding-top:0;">--- 台站类型 ---</div>
+
+      <!-- Station icons row -->
+      <div style="display:flex;gap:2px;margin:6px 0;">
+        <div class="legend-station-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1.5"/><path d="M4 14h16" stroke="#6EA5DC" stroke-width="1"/><rect x="6" y="18" width="2" height="3" fill="#FFF"/><rect x="16" y="18" width="2" height="3" fill="#FFF"/><rect x="8" y="3" width="8" height="3" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1"/></svg>
+        </div>
+        <div class="legend-station-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24"><rect x="8" y="5" width="8" height="14" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1.5"/><rect x="10" y="2" width="4" height="3" fill="none" stroke="#6EA5DC" stroke-width="1"/><rect x="6" y="19" width="12" height="2" fill="#FFF"/></svg>
+        </div>
+        <div class="legend-station-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1.5"/><circle cx="8" cy="3" r="2" fill="none" stroke="#6EA5DC" stroke-width="1"/><circle cx="12" cy="3" r="2" fill="none" stroke="#6EA5DC" stroke-width="1"/><circle cx="16" cy="3" r="2" fill="none" stroke="#6EA5DC" stroke-width="1"/><circle cx="8" cy="19" r="2" fill="none" stroke="#6EA5DC" stroke-width="1"/><circle cx="12" cy="19" r="2" fill="none" stroke="#6EA5DC" stroke-width="1"/><circle cx="16" cy="19" r="2" fill="none" stroke="#6EA5DC" stroke-width="1"/></svg>
+        </div>
+        <div class="legend-station-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="16" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1.5"/><circle cx="12" cy="20" r="2" fill="none" stroke="#6EA5DC" stroke-width="1"/><path d="M5 8h14" stroke="#6EA5DC" stroke-width="0.8"/></svg>
+        </div>
+        <div class="legend-station-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24"><rect x="9" y="1" width="6" height="4" rx="1" fill="#FFF"/><rect x="8" y="8" width="8" height="12" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1.5"/><path d="M8 14h8" stroke="#6EA5DC" stroke-width="1"/><rect x="11" y="20" width="2" height="2" fill="#FFF"/></svg>
+        </div>
+      </div>
+
+      <div style="font-size:11px;color:#6EA5DC;line-height:1.5;padding-left:2px;">
+        地表台站<br>
+        地面浅/深井台站<br>
+        井下台站<br>
+        烈度仪<br>
+        微震传感器
+      </div>
+
+      <div class="legend-divider" style="margin-top:8px;"></div>
+      <div class="legend-section-title" style="padding-top:4px;">--- 台站状态 ---</div>
+
+      <div class="legend-status-item"><div class="sq" style="background:#009D25;"></div><span>正常</span></div>
+      <div class="legend-status-item"><div class="sq" style="background:#A32EDE;"></div><span>授时异常</span></div>
+      <div class="legend-status-item"><div class="sq" style="background:#ED9600;"></div><span>网络中断</span></div>
+      <div class="legend-status-item"><div class="sq" style="background:#EC2C2C;"></div><span>台站故障</span></div>
+      <div class="legend-status-item"><div class="sq" style="background:#757575;"></div><span>未知</span></div>
+    </div>
+
+    <!-- Expand button -->
+    <div style="position:absolute;right:-35px;bottom:0;width:35px;height:32px;background:#092357;border-radius:0 2px 2px 0;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+      <svg width="26" height="30" viewBox="0 0 26 30" fill="none">
+        <path d="M3 2l10 13L3 28" stroke="#6EA5DC" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M13 2l10 13-10 13" stroke="#6EA5DC" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ===================== MODE TOGGLE ===================== -->
+  <div class="mode-toggle">
+    <div class="mode-btn active">
+      <div class="mode-icon">
+        <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" rx="1" fill="none" stroke="#CCE5FF" stroke-width="1.2"/></svg>
+      </div>
+      <span>编辑模式</span>
+    </div>
+    <div class="mode-btn inactive">
+      <div class="mode-icon">
+        <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="none" stroke="#6EA5DC" stroke-width="1.2"/></svg>
+      </div>
+      <span>浏览模式</span>
+    </div>
+  </div>
+
+  <!-- ===================== TOOLBAR ===================== -->
+  <div class="toolbar">
+    <div class="tb-btn">
+      <svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 8h6" stroke="currentColor" stroke-width="1.2"/></svg>
+    </div>
+    <div class="tb-btn">
+      <svg viewBox="0 0 16 16"><path d="M3 13L8 3l5 10H3z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+    </div>
+    <div class="tb-btn">
+      <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 5v6M5 8h6" stroke="currentColor" stroke-width="1.2"/></svg>
+    </div>
+    <div class="tb-btn">
+      <svg viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+    </div>
+    <div class="tb-btn">
+      <svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M2 6h12" stroke="currentColor" stroke-width="1.2"/></svg>
+    </div>
+    <div class="tb-btn">
+      <svg viewBox="0 0 16 16"><path d="M4 12l4-8 4 8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M6 8h4" stroke="currentColor" stroke-width="1.2"/></svg>
+    </div>
+    <div class="tb-btn">
+      <svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="2" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="2" y="9" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="9" width="5" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+    </div>
+  </div>
+
+  <!-- ===================== RIGHT PANEL ===================== -->
+  <div class="right-panel">
+    <!-- Background section -->
+    <div class="section-head head-bg">背景</div>
+    <div style="position:absolute;left:0;top:44px;width:100%;">
+      <div class="rp-tabs">
+        <div class="rp-tab active">纯色</div>
+        <div class="rp-tab">图片</div>
+        <div class="rp-tab">天空盒</div>
+        <div class="rp-tab">HDR</div>
+      </div>
+    </div>
+    <div class="rp-row" style="position:absolute;left:0;top:78px;width:100%;">
+      <span>颜色</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div class="rp-color-box" style="background:#071A40;"></div>
+        <span>#071A40</span>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div style="position:absolute;left:0;top:112px;width:100%;border-top:1px solid #203D77;"></div>
+
+    <!-- Environment light section -->
+    <div class="section-head head-env">环境光</div>
+    <div class="rp-row" style="position:absolute;left:0;top:156px;width:100%;">
+      <span>颜色</span>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div class="rp-color-box" style="background:#071A40;"></div>
+        <span>#071A40</span>
+      </div>
+    </div>
+    <div class="rp-slider-row" style="position:absolute;left:0;top:180px;width:100%;">
+      <span>强度</span>
+      <div class="rp-slider-track">
+        <div class="rp-slider-fill" style="width:100%;"></div>
+        <div class="rp-slider-thumb" style="left:calc(100% - 6px);"></div>
+      </div>
+      <span>100%</span>
+    </div>
+
+    <!-- Divider -->
+    <div style="position:absolute;left:0;top:214px;width:100%;border-top:1px solid #203D77;"></div>
+
+    <!-- Viewport section -->
+    <div class="section-head head-viewport">视口</div>
+    <div class="rp-viewport-item" style="position:absolute;left:0;top:268px;width:100%;">
+      <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1"/></svg>
+      <span>默认视口</span>
+    </div>
+    <div class="rp-viewport-item" style="position:absolute;left:0;top:300px;width:100%;">
+      <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1"/></svg>
+      <span>视口一</span>
+    </div>
+    <div class="rp-add-btn" style="top:342px;">+ 添加视口</div>
+
+    <!-- Divider -->
+    <div style="position:absolute;left:0;top:376px;width:100%;border-top:1px solid #203D77;"></div>
+
+    <!-- Roam section -->
+    <div class="section-head head-roam" style="top:386px;">漫游</div>
+
+    <div class="loop-play-row" style="position:absolute;left:0;top:416px;width:100%;">
+      <span class="checkbox"></span>
+      <span>循环播放</span>
+    </div>
+
+    <div class="rp-row" style="position:absolute;left:0;top:440px;width:100%;">
+      <span>方案一</span>
+    </div>
+
+    <!-- Path list -->
+    <div class="rp-path-list" style="top:464px;">
+      <div class="rp-path-item">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3l3 4 3-4" fill="#6EA5DC"/></svg>
+        <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="2" width="8" height="6" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1"/></svg>
+        <span>路径01</span>
+      </div>
+      <div class="rp-path-item">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3l3 4 3-4" fill="#6EA5DC"/></svg>
+        <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="2" width="8" height="6" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1"/></svg>
+        <span>路径02</span>
+      </div>
+      <div class="rp-path-item">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3l3 4 3-4" fill="#6EA5DC"/></svg>
+        <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="2" width="8" height="6" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1"/></svg>
+        <span>路径03</span>
+      </div>
+      <div class="rp-path-item">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3l3 4 3-4" fill="#6EA5DC"/></svg>
+        <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="2" width="8" height="6" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1"/></svg>
+        <span>路径04</span>
+      </div>
+      <div class="rp-path-item">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3l3 4 3-4" fill="#6EA5DC"/></svg>
+        <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="2" width="8" height="6" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1"/></svg>
+        <span>路径05</span>
+      </div>
+      <div class="rp-path-item">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3l3 4 3-4" fill="#6EA5DC"/></svg>
+        <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1" y="2" width="8" height="6" rx="1" fill="none" stroke="#6EA5DC" stroke-width="1"/></svg>
+        <span>路径06</span>
+      </div>
+    </div>
+
+    <div class="rp-add-btn" style="top:642px;">+ 添加路径</div>
+  </div>
+
+  <!-- ===================== COMPASS ===================== -->
+  <div class="compass">
+    <span class="n-label">N</span>
+    <div class="compass-body">
+      <div class="compass-needle"></div>
+    </div>
+    <span class="s-label">S</span>
+  </div>
+
+  <!-- ===================== FULLSCREEN ICON ===================== -->
+  <div class="fullscreen-icon">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="#CCE5FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <!-- ===================== LEGEND TOGGLE ===================== -->
+  <div class="legend-toggle">
+    <svg width="16" height="14" viewBox="0 0 16 14" fill="none">
+      <rect x="1" y="1" width="14" height="12" rx="1" stroke="#6EA5DC" stroke-width="1.2"/>
+      <path d="M1 5h14" stroke="#6EA5DC" stroke-width="1"/>
+      <path d="M6 5v8" stroke="#6EA5DC" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <!-- ===================== BOTTOM BAR ===================== -->
+  <div class="bottom-bar">
+    <div class="bottom-copyright">Copyright &copy; 2018 - 2027 AITopo.All Rights reserved</div>
+
+    <div class="bottom-info-strip">
+      分辨率[13 1:19米] 点击[109,7385169,38.9651661] [19390666,7781789.4315395.8513813] 编辑线路：无<br>
+      缓存[路径0标注410线0 面0] 加载:完毕&nbsp;&nbsp;技术支持:山东科岳科技有限公司
+    </div>
+
+    <div class="bottom-status-bar">
+      <div class="status-item">
+        <span>有新增事件！</span>
+      </div>
+      <div class="status-item">
+        <div class="notification-dot"></div>
+      </div>
+      <div class="status-item">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="2" y="4" width="16" height="12" rx="2" stroke="#CCE5FF" stroke-width="1.2"/>
+          <path d="M2 8h16" stroke="#CCE5FF" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="status-item">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="8" r="4" stroke="#CCE5FF" stroke-width="1.2"/>
+          <path d="M4 18c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="#CCE5FF" stroke-width="1.2"/>
+        </svg>
+        <span>用户06</span>
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3l3 4 3-4" fill="none" stroke="#CCE5FF" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+import { Application } from 'https://unpkg.com/@splinetool/runtime@1.12.97/build/runtime.js';
+
+const canvas = document.getElementById('splineCanvas');
+const loading = document.getElementById('splineLoading');
+
+const app = new Application(canvas);
+app.load('https://prod.spline.design/i-nZhgnzZO1bcxzJ/scene.splinecode')
+  .then(() => {
+    if (loading) loading.style.display = 'none';
+    console.log('Spline scene loaded successfully');
+  })
+  .catch((err) => {
+    console.error('Spline load error:', err);
+    if (loading) {
+      loading.querySelector('span').textContent = '场景加载失败: ' + err.message;
+    }
+  });
+</script>
+</body>
+</html>
